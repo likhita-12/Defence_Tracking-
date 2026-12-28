@@ -1,38 +1,88 @@
 # Integrated AI-Based Defense Personnel Tracking and Smart Incident Response System
 
-A web-based decision-support dashboard that monitors **simulated** defense personnel on a live map, with a design for anomaly detection, risk scoring and tamper-evident mission logging.
-
-> **Note:** This is an academic prototype. All personnel, positions and health values are simulated. It is not intended for operational use.
+A web-based dashboard that monitors **simulated** defense personnel on a live map, showing their movement, zones, status and risk score.
 
 ![Monitoring dashboard showing simulated personnel, zones and a personnel card](docs/dashboard.png)
 
-## Features and status
+## Features
 
-| Feature | Status |
-|---|---|
-| Live map with simulated personnel markers and movement trails | Working |
-| Patrol and restricted zones shown on the map | Working (display) |
-| Per-person status, risk score and health indicators | Working (display) |
-| Automatic geo-fence alerts and anomaly detection | In progress |
-| Heatmap, safer routes and response suggestions | In progress |
-| Authentication, digital identity and hash-chained ledger | In progress |
-
-## Architecture
-
-| Layer | Contents |
-|---|---|
-| Data | Personnel simulator, zone definitions, event store |
-| Processing | Geo-fencing, anomaly detection, risk prediction, incident response |
-| Security | Blockchain-based identity and secure log |
-| Presentation | Web dashboard: map, trails, zones, risk, alerts |
+- Live map with simulated personnel markers and movement trails
+- Patrol and restricted zones drawn on the map
+- Status, risk score and health indicators for each person
+- Colour legend and single-click personnel card
+- Layer toggles for trails, zones and risk
 
 ## Tech stack
 
 - **Front end:** HTML5, CSS3, JavaScript
 - **Maps:** Leaflet, MapTiler tiles, OpenStreetMap data
-- **Analytics:** Python 3; distance and density rules, DBSCAN, Isolation Forest
-- **Routing:** risk-weighted shortest path
-- **Security:** SHA-256 hash-chained ledger, digital signatures
+
+## System architecture
+
+The layered design of the system. The prototype implements the dashboard and simulation parts described under Features; the full analytics and security layers are the design target.
+
+```mermaid
+flowchart TB
+    subgraph D[Data layer]
+        S[Personnel simulator]
+        Z[Zone definitions]
+        E[(Event store)]
+    end
+    subgraph P[Processing layer]
+        G[Geo-fencing engine]
+        A[Anomaly detection]
+        R[Risk prediction]
+        I[Incident response]
+    end
+    subgraph X[Security layer]
+        L[Blockchain identity and secure log]
+    end
+    subgraph V[Presentation layer]
+        W[Web dashboard]
+    end
+    D --> P --> X --> V
+```
+
+## Algorithm design
+
+### Monitoring cycle
+
+```mermaid
+flowchart LR
+    A[Position and health sample] --> B[Geo-fence check] --> C[Anomaly detection] --> D[Risk scoring] --> E[Alert and suggestion] --> F[Ledger and dashboard]
+```
+
+### Risk model
+
+Each person's risk score combines five normalised inputs:
+
+$$R = 100\,(0.30Z + 0.20F + 0.20S + 0.15M + 0.15I)$$
+
+| Symbol | Input | Weight |
+|---|---|---|
+| Z | Zone risk | 0.30 |
+| F | Fatigue | 0.20 |
+| S | Stress | 0.20 |
+| M | Motion anomaly | 0.15 |
+| I | Isolation | 0.15 |
+
+| Score | Band |
+|---|---|
+| Below 40 | Safe |
+| 40 to below 70 | Warning |
+| 70 and above | Critical |
+
+The weights and thresholds are configurable and have not been validated on field data.
+
+### Core techniques
+
+| Problem | Technique in the design |
+|---|---|
+| Is a person inside a zone? | Ray casting for polygons, distance test for circles |
+| Is a person separated from the team? | Haversine nearest-teammate distance |
+| Is movement unusual? | Inactivity timer and z-score on speed |
+| Which route is safer? | Risk-weighted shortest path |
+| Has a log been altered? | SHA-256 hash chain verification |
 
 ## Getting started
 
@@ -62,16 +112,7 @@ A web-based decision-support dashboard that monitors **simulated** defense perso
 
 ## Limitations
 
-- Data is simulated, so field accuracy is not established.
-- Thresholds and risk weights are design parameters that need validation.
-- A hash chain alone does not detect removal of the latest blocks or a full rewrite of later blocks. The latest hash should also be stored externally.
-
-## Roadmap
-
-- Complete and integrate the alert, anomaly, heatmap, identity and ledger modules
-- Connect real GPS and wearable-sensor feeds
-- Learn risk weights and thresholds from data
-- Add offline operation, mobile clients and multi-commander roles
+- All data is simulated, so field accuracy is not established.
 
 ## Research paper
 
